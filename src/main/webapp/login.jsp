@@ -2,37 +2,30 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Respawn Lounge | Sign In</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <title>Login | Community Kitchen Co-op (CKC)</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="auth-container">
-    <div class="brand" style="margin-bottom: 14px;">
-        <span class="brand-badge">RESPAWN</span>
-        <h1>E-Sports Lounge</h1>
-    </div>
-    <p class="subtitle">Sign in to book gaming stations, earn credits, and view your ledger.</p>
-
-    <% if (request.getAttribute("error") != null) { %>
-        <div class="alert alert-error" style="margin-bottom: 16px;"><%= request.getAttribute("error") %></div>
+<div class="auth-box">
+    <h2>Community Kitchen Co-op</h2>
+    <p style="color:#94a3b8; font-size:0.9rem;">Sign in to manage stations, supplies &amp; co-op credits.</p>
+    <% if (request.getParameter("error") != null) { %>
+        <div class="alert-banner">Invalid email or password.</div>
     <% } %>
-
-    <form action="${pageContext.request.contextPath}/auth" method="post">
+    <% if (request.getParameter("registered") != null) { %>
+        <div class="alert-banner" style="border-color:#10b981; color:#a7f3d0;">Registration successful! Please log in.</div>
+    <% } %>
+    <form action="auth" method="post">
         <input type="hidden" name="action" value="login">
-        <div class="form-group">
-            <label>Username</label>
-            <input type="text" name="username" placeholder="e.g. player1" required>
-        </div>
-        <div class="form-group">
-            <label>Password</label>
-            <input type="password" name="password" placeholder="••••••••" required>
-        </div>
-        <button type="submit" class="btn">Sign In</button>
+        <label>Email</label>
+        <input type="email" name="email" placeholder="mahmoud@ckc.ca" required>
+        <label>Password</label>
+        <input type="password" name="password" placeholder="pass123" required>
+        <button type="submit" style="width:100%;">Log In</button>
     </form>
-
-    <div class="auth-footer">
-        New to Respawn Lounge? <a href="register.jsp">Create an account</a>
-    </div>
+    <p style="margin-top:1rem; font-size:0.85rem; color:#94a3b8;">
+        New co-op member? <a href="register.jsp" style="color:#10b981;">Create an account</a>
+    </p>
 </div>
 </body>
 </html>
