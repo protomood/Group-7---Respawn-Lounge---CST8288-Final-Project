@@ -1,63 +1,38 @@
-package com.respawn.model;
+package com.ckc.model;
 
 /**
- * Abstract base domain class representing a registered member in Respawn Lounge.
+ * Abstract base class representing a Community Kitchen Co-op member.
  *
  * @author Mahmoud Abou Salem
- * @version 1.0
  */
 public abstract class User {
-    protected int userId;
-    protected String username;
-    protected String passwordHash;
-    protected String email;
-    protected double creditBalance;
+    private int userId;
+    private String name;
+    private String email;
+    private String passwordHash;
+    private double creditBalance;
 
-    /**
-     * Constructs a new User with core identity and balance properties.
-     *
-     * @param userId        unique database primary key
-     * @param username      login handle
-     * @param passwordHash  stored password credential
-     * @param email         member email address
-     * @param creditBalance current lounge credit balance
-     */
-    public User(int userId, String username, String passwordHash, String email, double creditBalance) {
+    public User() {}
+
+    public User(int userId, String name, String email, String passwordHash, double creditBalance) {
         this.userId = userId;
-        this.username = username;
-        this.passwordHash = passwordHash;
+        this.name = name;
         this.email = email;
+        this.passwordHash = passwordHash;
         this.creditBalance = creditBalance;
     }
 
-    /**
-     * Returns the role identifier string for RBAC authorization.
-     *
-     * @return role name (e.g., PLAYER, COACH, LOUNGE_TECH)
-     */
+    /** Returns the role identifier (USER, TRAINER, KITCHEN_TECH). */
     public abstract String getRole();
 
-    /**
-     * Adjusts the user's current credit balance by adding or subtracting credits.
-     *
-     * @param delta positive value for credits earned, negative for debits
-     */
-    public void updateBalance(double delta) {
-        this.creditBalance += delta;
-    }
-
-    /** @return the user's unique ID */
     public int getUserId() { return userId; }
-    /** @param userId sets the user's unique ID */
     public void setUserId(int userId) { this.userId = userId; }
-    /** @return the username */
-    public String getUsername() { return username; }
-    /** @return the stored password hash */
-    public String getPasswordHash() { return passwordHash; }
-    /** @return the user's email address */
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     public String getEmail() { return email; }
-    /** @return current lounge credit balance */
+    public void setEmail(String email) { this.email = email; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public double getCreditBalance() { return creditBalance; }
-    /** @param creditBalance updates the credit balance */
     public void setCreditBalance(double creditBalance) { this.creditBalance = creditBalance; }
 }
