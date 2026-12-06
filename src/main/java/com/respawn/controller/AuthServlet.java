@@ -1,7 +1,8 @@
-package com.respawn.controller;
+package com.ckc.controller;
 
-import com.respawn.dao.UserDAO;
-import com.respawn.model.User;
+import com.ckc.dao.UserDAO;
+import com.ckc.factory.UserFactory;
+import com.ckc.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -9,10 +10,9 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 /**
- * Controller Servlet managing user registration, authentication, and session logout (FR-01).
+ * Controller Servlet managing login, registration, and logout via HttpSession.
  *
  * @author Michael Muliro
- * @version 1.0
  */
 @WebServlet("/auth")
 public class AuthServlet extends HttpServlet {
@@ -22,27 +22,29 @@ public class AuthServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String action = req.getParameter("action");
         try {
-            if ("login".equals(action)) {
-                User user = userDAO.authenticate(req.getParameter("username"), req.getParameter("password"));
+            if ("register".equals(action)) {
+                String name = req.getParameter("name");
+                String email = req.getParameter("email");
+                String password = req.getParameter("password");
+                String role = req.getParameter("role");
+
+                User newUser = UserFactory.createUser(role, 0, name, email, password, 50.00);
+                userDAO.registerUser(newUser);
+                resp.sendRedirect("login.jsp?registered=1");
+            } else {
+                String email = req.getParameter("email");
+                String password = req.getParameter("password");
+                User user = userDAO.authenticate(email, password);
                 if (user != null) {
-                    HttpSession session = req.getSession();
+                    HttpSession session = req.getSession(true);
                     session.setAttribute("currentUser", user);
                     resp.sendRedirect("dashboard");
                 } else {
-                    req.setAttribute("error", "Invalid username or password.");
-                    req.getRequestDispatcher("login.jsp").forward(req, resp);
+                    resp.sendRedirect("login.jsp?error=1");
                 }
-            } else if ("register".equals(action)) {
-                userDAO.register(
-                    req.getParameter("username"),
-                    req.getParameter("password"),
-                    req.getParameter("email"),
-                    req.getParameter("role")
-                );
-                resp.sendRedirect("login.jsp?registered=true");
             }
         } catch (SQLException e) {
-            throw new ServletException("Database error during authentication", e);
+            throw new ServletException("Authentication database error", e);
         }
     }
 
