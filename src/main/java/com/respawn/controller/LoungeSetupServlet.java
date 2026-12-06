@@ -1,7 +1,8 @@
-package com.respawn.controller;
+package com.ckc.controller;
 
-import com.respawn.dao.*;
-import com.respawn.model.User;
+import com.ckc.dao.ConsumableDAO;
+import com.ckc.dao.EquipmentDAO;
+import com.ckc.model.*;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -9,34 +10,53 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 /**
- * RBAC-protected Controller Servlet allowing Lounge-Techs to register stations and peripherals (FR-02).
+ * RBAC Controller allowing Kitchen-Techs to register equipment and consumables (FR-02).
  *
  * @author Michael Muliro
- * @version 1.0
  */
 @WebServlet("/setup")
-public class LoungeSetupServlet extends HttpServlet {
-    private final StationDAO stationDAO = new StationDAO();
-    private final PeripheralDAO peripheralDAO = new PeripheralDAO();
+public class EquipmentSetupServlet extends HttpServlet {
+    private final EquipmentDAO equipmentDAO = new EquipmentDAO();
+    private final ConsumableDAO consumableDAO = new ConsumableDAO();
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        User user = (User) req.getSession().getAttribute("currentUser");
-        if (user == null || !"LOUNGE_TECH".equals(user.getRole())) {
-            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied: Lounge-Tech role required.");
+        HttpSession session = req.getSession(false);
+        if (session == null || session.getAttribute("currentUser") == null) {
+            resp.sendRedirect("login.jsp");
             return;
         }
-        String type = req.getParameter("setupType");
+
+        User user = (User) session.getAttribute("currentUser");
+        if (!"KITCHEN_TECH".equals(user.getRole())) {
+            resp.sendRedirect("dashboard?error=unauthorized");
+            return;
+        }
+
+        String setupType = req.getParameter("setupType");
         try {
-            if ("station".equals(type)) {
-                stationDAO.save(req.getParameter("name"), req.getParameter("platform"), Double.parseDouble(req.getParameter("cost")));
-            } else if ("peripheral".equals(type)) {
-                peripheralDAO.save(req.getParameter("name"), req.getParameter("category"),
-                        Integer.parseInt(req.getParameter("qty")), 3, Double.parseDouble(req.getParameter("cost")));
+            if ("EQUIPMENT".equals(setupType)) {
+                Equipment eq = new Equipment();
+                eq.setAssetTag(req.getParameter("assetTag"));
+                eq.setMake(req.getParameter("make"));
+                eq.setModel(req.getParameter("model"));
+                eq.setCategory(req.getParameter("category"));
+                eq.setHourlyCreditRate(Double.parseDouble(req.getParameter("hourlyCreditRate")));
+                eq.setServiceThresholdHours(Double.parseDouble(req.getParameter("serviceThresholdHours")));
+                equipmentDAO.insertEquipment(eq);
+            } else if ("CONSUMABLE".equals(setupType)) {
+                Consumable c = new Consumable();
+                c.setItemName(req.getParameter("itemName"));
+                c.setUnit(req.getParameter("unit"));
+                c.setCurrentStock(Double.parseDouble(req.getParameter("currentStock")));
+                c.setDailyConsumptionRate(Double.parseDouble(req.getParameter("dailyConsumptionRate")));
+                c.setMinThreshold(Double.parseDouble(req.getParameter("minThreshold")));
+                c.setCreditRatePerUnit(Double.parseDouble(req.getParameter("creditRatePerUnit")));
+                consumableDAO.insertConsumable(c);
             }
-            resp.sendRedirect("dashboard?msg=Lounge+item+registered");
+            resp.sendRedirect("dashboard?msg=setup_saved");
         } catch (SQLException e) {
-            throw new ServletException(e);
+            throw new ServletException("Error saving kitchen setup item", e);
         }
     }
 }
