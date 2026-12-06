@@ -1,26 +1,24 @@
-// TransactionFactory.java
-package com.respawn.factory;
+package com.ckc.factory;
 
-import com.respawn.model.LedgerTransaction;
-import java.time.LocalDateTime;
+import com.ckc.model.LedgerTransaction;
+import java.time.YearMonth;
 
 /**
- * Simple Factory Pattern: Creates standardized {@link LedgerTransaction} instances.
+ * Simple Factory for standardized creation of CREDIT and DEBIT ledger entries.
  *
  * @author Avin Malik
- * @version 1.0
  */
 public class TransactionFactory {
-    /**
-     * Instantiates a timestamped ledger transaction.
-     *
-     * @param userId   member ID
-     * @param type     CREDIT or DEBIT
-     * @param category transaction category
-     * @param amount   credit amount
-     * @return constructed {@link LedgerTransaction}
-     */
-    public static LedgerTransaction createTransaction(int userId, String type, String category, double amount) {
-        return new LedgerTransaction(0, userId, type.toUpperCase(), category.toUpperCase(), amount, LocalDateTime.now());
+
+    public static LedgerTransaction createTransaction(int userId, String type, String category, String description, double amount) {
+        LedgerTransaction tx = new LedgerTransaction();
+        tx.setUserId(userId);
+        tx.setType(type.toUpperCase());
+        tx.setActivityCategory(category.toUpperCase());
+        tx.setDescription(description);
+        tx.setAmount(amount);
+        tx.setBillingMonth(YearMonth.now().toString());
+        tx.setSettled("CREDIT".equalsIgnoreCase(type));
+        return tx;
     }
 }
