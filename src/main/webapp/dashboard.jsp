@@ -181,7 +181,25 @@
     </div>
     <% } %>
 
-    <!-- FR-06: Monthly Credit/Debit Ledger & CSV Adapter Export -->
+       <!-- FR-06: Monthly Credit/Debit Ledger & CSV Adapter Export -->
     <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3>Monthly Credit/Debit Ledger (FR-06) — Unsettled Debits (Due within 10 Days): <span style="color:#f59e0b;"><%= String.format("%.2f", unsettledDebits) %> cr</span></h3>
+        <h3>Monthly Credit/Debit Ledger (FR-06) — Unsettled Debits (Due within 10 Days): <span style="color:#f59e0b;"><%= String.format("%.2f", unsettledDebits) %> cr</span></h3>
+        <p style="margin: 0.5rem 0 1rem 0;">
+            <a href="export-ledger" class="btn btn-sm">Export CSV (Adapter Pattern)</a>
+        </p>
+        <table>
+            <tr><th>Month</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th>Settled</th></tr>
+            <% if (ledgerList != null) {
+                for (LedgerTransaction tx : ledgerList) { %>
+            <tr>
+                <td><%= tx.getBillingMonth() %></td>
+                <td><strong><%= tx.getType() %></strong></td>
+                <td><%= tx.getActivityCategory() %></td>
+                <td><%= tx.getDescription() %></td>
+                <td><%= tx.getType().equals("CREDIT") ? "+" : "-" %><%= tx.getAmount() %> cr</td>
+                <td><%= tx.isSettled() ? "Yes" : "Due in 10d" %></td>
+            </tr>
+            <%  }
+            } %>
+        </table>
+    </div>
