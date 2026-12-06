@@ -1,37 +1,28 @@
-package com.respawn.factory;
+package com.ckc.factory;
 
-import com.respawn.model.*;
+import com.ckc.model.*;
 
 /**
- * Simple Factory Pattern: Centralizes instantiation of concrete {@link User} subclasses
- * based on role strings retrieved from forms or database records.
+ * Simple Factory that instantiates the appropriate User subclass based on role.
  *
  * @author Mahmoud Abou Salem
- * @version 1.0
  */
 public class UserFactory {
 
     /**
-     * Creates and returns the appropriate {@link User} subtype for the given role.
-     *
-     * @param role         role identifier ("PLAYER", "COACH", or "LOUNGE_TECH")
-     * @param userId       unique database ID
-     * @param username     user login name
-     * @param passwordHash password credential
-     * @param email        user email
-     * @param balance      initial credit balance
-     * @return concrete {@link User} instance
-     * @throws IllegalArgumentException if the role is null or unrecognized
+     * Creates a User subtype matching the specified role string.
      */
-    public static User createUser(String role, int userId, String username, String passwordHash, String email, double balance) {
+    public static User createUser(String role, int userId, String name, String email, String passwordHash, double creditBalance) {
         if (role == null) {
-            throw new IllegalArgumentException("Role cannot be null");
+            return new Member(userId, name, email, passwordHash, creditBalance);
         }
-        return switch (role.toUpperCase()) {
-            case "PLAYER" -> new Player(userId, username, passwordHash, email, balance);
-            case "COACH" -> new Coach(userId, username, passwordHash, email, balance);
-            case "LOUNGE_TECH" -> new LoungeTech(userId, username, passwordHash, email, balance);
-            default -> throw new IllegalArgumentException("Unknown role: " + role);
-        };
+        switch (role.toUpperCase()) {
+            case "TRAINER":
+                return new Trainer(userId, name, email, passwordHash, creditBalance);
+            case "KITCHEN_TECH":
+                return new KitchenTech(userId, name, email, passwordHash, creditBalance);
+            default:
+                return new Member(userId, name, email, passwordHash, creditBalance);
+        }
     }
 }
